@@ -305,6 +305,85 @@ if (!is_dir($wputools_temp_dir)) {
 }
 
 /* ----------------------------------------------------------
+  PHP execution in folders
+---------------------------------------------------------- */
+
+/* First folder is the control : PHP must run at the root */
+$wputools_exec_folders = array(
+    array(ABSPATH, site_url(), 'control'),
+    array($wpudiag_upload_dir, $wpudiag_upload['baseurl'], 'error'),
+    array($wpudiag_upload_dir . '/' . date('Y'), $wpudiag_upload['baseurl'] . '/' . date('Y'), 'error'),
+    array(WP_CONTENT_DIR . '/cache', content_url('cache'), 'error'),
+    array(WP_CONTENT_DIR, content_url(), 'notice'),
+    array(WPMU_PLUGIN_DIR, WPMU_PLUGIN_URL, 'notice'),
+    array(WP_CONTENT_DIR . '/languages', content_url('languages'), 'notice'),
+    array(WP_CONTENT_DIR . '/upgrade', content_url('upgrade'), 'notice'),
+    array(WP_PLUGIN_DIR, plugins_url(), 'notice'),
+    array(get_theme_root(), get_theme_root_uri(), 'notice'),
+    array(ABSPATH . WPINC, includes_url(), 'notice')
+);
+
+/* Safety net : never leave a PHP file behind */
+$wputools_exec_files = array();
+register_shutdown_function(function () use (&$wputools_exec_files) {
+    foreach ($wputools_exec_files as $file) {
+        if (file_exists($file)) {
+            unlink($file);
+        }
+    }
+});
+
+foreach ($wputools_exec_folders as $exec_folder) {
+    list($folder_dir, $folder_url, $folder_level) = $exec_folder;
+    if (!is_dir($folder_dir) || !is_writable($folder_dir)) {
+        if ($folder_level == 'control') {
+            $wputools_notices[] = 'PHP execution test skipped : the root folder is not writable.';
+            break;
+        }
+        continue;
+    }
+
+    $exec_token = 'wputools_exec_' . md5(uniqid('', true));
+    $exec_name = $exec_token . '.php';
+    $exec_file = rtrim($folder_dir, '/') . '/' . $exec_name;
+    $exec_source = '<?php echo \'' . $exec_token . '\';';
+    if (!file_put_contents($exec_file, $exec_source)) {
+        continue;
+    }
+    $wputools_exec_files[] = $exec_file;
+
+    $response = wp_remote_get(rtrim($folder_url, '/') . '/' . $exec_name, array(
+        'sslverify' => false,
+        'timeout' => 5,
+        'redirection' => 0
+    ));
+    unlink($exec_file);
+
+    $body = is_wp_error($response) ? '' : wp_remote_retrieve_body($response);
+    $is_source = strpos($body, '<?php') !== false;
+    $is_executed = !$is_source && strpos($body, $exec_token) !== false;
+
+    if ($folder_level == 'control') {
+        if (!$is_executed) {
+            $wputools_notices[] = 'PHP execution test skipped : the control request at the root failed.';
+            break;
+        }
+        continue;
+    }
+
+    if ($is_source) {
+        $wputools_errors[] = sprintf('PHP source code is served as plain text in %s !', $folder_dir);
+    } elseif ($is_executed) {
+        $message = sprintf('PHP files can be executed in %s !', $folder_dir);
+        if ($folder_level == 'error') {
+            $wputools_errors[] = $message;
+        } else {
+            $wputools_notices[] = $message;
+        }
+    }
+}
+
+/* ----------------------------------------------------------
   Mail
 ---------------------------------------------------------- */
 
