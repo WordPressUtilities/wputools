@@ -54,7 +54,7 @@ fi;
 
 if [[ "${1}" == 'addto' ]]; then
 
-    local _wputools_addto_all="";
+    _wputools_addto_all="";
     if [[ "${4}" == 'all' ]]; then
         _wputools_addto_all="true";
     fi;
@@ -105,7 +105,7 @@ fi;
 
 if [[ "${1}" == 'remove' ]]; then
 
-    local _wputools_remove_all="";
+    _wputools_remove_all="";
     if [[ "${4}" == 'all' ]]; then
         _wputools_remove_all="true";
     fi;

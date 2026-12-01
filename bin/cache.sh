@@ -43,7 +43,7 @@ _wputools_multisite_urls=$(wputools_get_multisite_urls);
 for arg in "$@"; do
     # If an argument named url exists, use it
     if [[ "$arg" == *-url=* ]]; then
-        local _tmp_home_url=$(wputools_find_url_in_multisite "${arg#*-url=}");
+        _tmp_home_url=$(wputools_find_url_in_multisite "${arg#*-url=}");
         if [[ -n "${_tmp_home_url}" ]]; then
             _wputools_multisite_urls=("${_tmp_home_url}");
             echo "# Multisite URL selected: ${_tmp_home_url}";

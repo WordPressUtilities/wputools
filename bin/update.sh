@@ -93,7 +93,7 @@ fi;
 ## Avoid tests
 ###################################
 
-if [[ "${@}" == *'--no-tests'* ]];then
+if [[ "$*" == *'--no-tests'* ]];then
     echo "Tests will be ignored during this update.";
     _WPUTOOLS_IGNORE_TESTS_UPDATE=1;
 fi;
