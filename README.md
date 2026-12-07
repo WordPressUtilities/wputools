@@ -1,5 +1,8 @@
 # WPU tools
 
+[![Tests](https://github.com/WordPressUtilities/wputools/actions/workflows/test.yml/badge.svg)](https://github.com/WordPressUtilities/wputools/actions/workflows/test.yml)
+
+
 A set of bash commands to power your WordPress.
 
 Uses the amazing WP-CLI !
