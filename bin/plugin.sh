@@ -63,6 +63,9 @@ function wputools__plugin(){
 
         # Get infos
         local _PLUGIN_VERSION=$(_WPCLICOMMAND plugin get "${_PLUGIN_ID}" --field=version);
+        if [[ -z "${_PLUGIN_VERSION}" ]];then
+            _PLUGIN_VERSION=$(grep -h -m1 -oE 'Version:[[:space:]]*[0-9][^[:space:]]*' $(grep -l "Plugin Name:" "${_PLUGIN_DIR}"*.php) | grep -oE '[0-9][^[:space:]]*' | head -1);
+        fi;
         local _PLUGIN_TITLE=$(_WPCLICOMMAND plugin get "${_PLUGIN_ID}" --field=title);
         local _PLUGIN_LANG_DIR="${_CURRENT_DIR}wp-content/languages/plugins/";
 

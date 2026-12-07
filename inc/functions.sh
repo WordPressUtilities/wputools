@@ -30,7 +30,7 @@ function wputools_test_check_urls(){
             echo "## Test : ${line}";
             echo "####################";
             echo "";
-            wget -qO- "${line}";
+            wget -qO- --content-on-error "${line}" || echo "## wget error (code $?)";
         fi;
     done < "${_wputools_test__file}"
 }

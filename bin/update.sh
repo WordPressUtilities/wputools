@@ -236,6 +236,11 @@ if [ -f "${_DEBUGLOG_FILE}" ]; then
     _DEBUGLOG_FILE_SIZE=$(wc -c "${_DEBUGLOG_FILE}");
 fi;
 
+if [[ -f "${_WPUTOOLS_MAINTENANCE_FILE_PATH}" ]];then
+    echo "# Warning: maintenance mode was already active, disabling it";
+    _WPCLICOMMAND maintenance-mode deactivate;
+fi;
+
 run_test_before;
 
 git add -u . && git add .;
@@ -492,7 +497,7 @@ function wputools__update_all_submodules() {
     for _sm_path in ${_submodules}; do
         _index=$((_index + 1));
         echo "## [${_index}/${_total}] ${_sm_path}";
-        (cd "${_sm_path}" || exit; git fetch; git checkout master; git checkout main; git pull origin);
+        bashutilities_update_repo_to_latest_main "${_sm_path}";
     done
 
     # Update
