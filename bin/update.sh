@@ -41,10 +41,32 @@ if [[ "${wputools_has_git_repo}" == 'y' && $(git status --porcelain) ]]; then
     return;
 fi;
 
+# Fetch remote refs to compare with an up-to-date origin
+if [[ "${wputools_has_git_repo}" == 'y' ]] && ! GIT_TERMINAL_PROMPT=0 git fetch -q origin 2> /dev/null; then
+    bashutilities_message "Warning : Could not fetch origin, remote refs may be outdated" 'warning';
+fi;
+
 # Check if there are unpushed commits
 if [[ "${wputools_has_git_repo}" == 'y' && $(git log origin/$(git symbolic-ref --short HEAD)..HEAD) ]]; then
     bashutilities_message "Error : There are unpushed commits" 'error';
     return;
+fi;
+
+# Check if the main branch has commits missing from the current branch
+if [[ "${wputools_has_git_repo}" == 'y' ]]; then
+    for _main_branch in main master; do
+        git show-ref -q "refs/remotes/origin/${_main_branch}" || continue;
+        [[ "$(git symbolic-ref --short HEAD)" == "${_main_branch}" ]] && break;
+        _behind=$(git rev-list --count "HEAD..origin/${_main_branch}");
+        if [[ "${_behind}" != '0' ]]; then
+            bashutilities_message "Warning : ${_behind} commit(s) on origin/${_main_branch} are not in the current branch" 'warning';
+            echo "To fix this, run : git merge origin/${_main_branch} && git push";
+            if [[ $(bashutilities_get_yn "Continue anyway ?" 'n') != 'y' ]];then
+                return;
+            fi;
+        fi;
+        break;
+    done;
 fi;
 
 # Check if WP env is not in production
