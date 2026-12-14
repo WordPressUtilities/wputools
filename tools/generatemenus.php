@@ -20,8 +20,9 @@ $args = wp_parse_args($_GET, array(
     'generate_type' => 'default'
 ));
 
-/* Clean args */
-$args['force_add'] = (int) $args['force_add'];
+/* Clean args : flags work without value (--force_add) */
+$args['force_add'] = isset($_GET['force_add']) && $_GET['force_add'] !== '0';
+$args['empty_only'] = isset($_GET['empty_only']) && $_GET['empty_only'] !== '0';
 if ($args['menu_id'] != 'all') {
     $args['menu_id'] = (int) $args['menu_id'];
 }
@@ -153,6 +154,32 @@ foreach ($nav_menus as $menu_slug => $menu_name) {
         $menu_name_lang = $menu_name . ($lang_details['suffix'] ? ' - ' . $lang_details['suffix'] : '');
         $menu_item = wp_get_nav_menu_object($menu_name_lang);
 
+        /* Only fill empty locations */
+        if ($args['empty_only']) {
+            if (isset($polylang_options['nav_menus'])) {
+                $assigned_menu = $polylang_options['nav_menus'][get_stylesheet()][$menu_slug][$lang_id] ?? 0;
+            } else {
+                $assigned_menu = $locations[$menu_slug] ?? 0;
+            }
+            if ($assigned_menu) {
+                echo "- Location {$menu_name_lang} already filled.\n";
+                continue;
+            }
+
+            /* Assign existing menu without changing it */
+            if ($menu_item) {
+                if (isset($polylang_options['nav_menus'])) {
+                    $polylang_options['nav_menus'][get_stylesheet()][$menu_slug][$lang_id] = $menu_item->term_id;
+                }
+                if (empty($locations[$menu_slug])) {
+                    $locations[$menu_slug] = $menu_item->term_id;
+                }
+                $has_modification = true;
+                echo "- Assigned {$menu_name_lang}\n";
+                continue;
+            }
+        }
+
         /* Stop if this menu exists */
         if ($menu_item) {
             $menu_id = $menu_item->term_id;
@@ -186,7 +213,9 @@ foreach ($nav_menus as $menu_slug => $menu_name) {
             }
             $polylang_options['nav_menus'][get_stylesheet()][$menu_slug][$lang_id] = $menu_id;
         }
-        $locations[$menu_slug] = $menu_id;
+        if (!$args['empty_only'] || empty($locations[$menu_slug])) {
+            $locations[$menu_slug] = $menu_id;
+        }
 
         if (!$args['force_add']) {
             /* Set up default menu item */

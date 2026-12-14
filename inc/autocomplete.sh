@@ -89,7 +89,7 @@ _wputools_complete() {
                 COMPREPLY=( $(compgen -W "current_theme mu-plugins plugins themes uploads" -- $cur) )
             ;;
             "generatemenus")
-                COMPREPLY=( $(compgen -W "force_add" -- $cur) )
+                COMPREPLY=( $(compgen -W "--force_add --empty_only" -- $cur) )
             ;;
             "infos")
                 COMPREPLY=( $(compgen -W "text csv" -- $cur) )
