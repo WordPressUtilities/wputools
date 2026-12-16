@@ -37,6 +37,11 @@ if ($cache_type == 'all' || $cache_type == 'wprocket') {
 if (function_exists('w3tc_flush_all') && ($cache_type == 'all' || $cache_type == 'w3tc')) {
     echo '# Clearing W3TC cache' . "\n";
     w3tc_flush_all();
+    /* flush_all does not renew the assets query string */
+    if (function_exists('w3tc_browsercache_flush')) {
+        echo '# Clearing W3TC browser cache' . "\n";
+        w3tc_browsercache_flush();
+    }
 }
 
 /* FVM */
@@ -74,13 +79,13 @@ if (filter_var($cache_arg, FILTER_VALIDATE_URL) !== false) {
 if ($cache_type == 'url' && $cached_url) {
     echo '# Purging cache for URL "' . $cached_url . '"' . "\n";
 
-    /* Purge W3TC page */
+    /* Purge WP Rocket page */
     if (function_exists('rocket_clean_files')) {
         echo '# - Purging cache for URL in WP Rocket' . "\n";
         rocket_clean_files(array($cached_url));
     }
 
-    /* Purge WP Rocket page */
+    /* Purge W3TC page */
     if (function_exists('w3tc_flush_url')) {
         echo '# - Purging cache for URL in W3TC' . "\n";
         w3tc_flush_url($cached_url);
