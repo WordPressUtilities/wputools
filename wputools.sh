@@ -2,7 +2,7 @@
 
 WPUTools(){
 
-local _WPUTOOLS_VERSION='0.180.1';
+local _WPUTOOLS_VERSION='0.181.0';
 local _PHP_VERSIONS=(7.0 7.1 7.2 7.3 7.4 8.0 8.1 8.2 8.3 8.4 8.5 8.6 9.0)
 local _PHP_VERSIONS_OBSOLETES=(7.0 7.1 7.2 7.3 7.4 8.0 8.1 8.2 8.3)
 local _PHP_VERSIONS_ADVANCED=(8.6 9.0)
@@ -337,7 +337,13 @@ case "$1" in
                 . "${_SOURCEDIR}bin/help.sh";
             fi
         else
-            . "${_SOURCEDIR}bin/help.sh";
+            local _WPUTOOLS_SUGGESTION;
+            _WPUTOOLS_SUGGESTION=$(wputools_get_command_suggestion "$1");
+            if [[ -n "${_WPUTOOLS_SUGGESTION}" ]];then
+                bashutilities_message "Unknown command \"${1}\". Did you mean \"${_WPUTOOLS_SUGGESTION}\"?" 'error';
+            else
+                . "${_SOURCEDIR}bin/help.sh";
+            fi;
         fi;
     ;;
 esac

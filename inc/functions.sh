@@ -148,10 +148,19 @@ function wputools_call_url(){
 
 function wputools__get_wp_config_path(){
     local _wpconfigpath="wp-config.php";
-    if [[ -f "../wp-config.php" ]];then
+    # Same order as wp-load.php
+    if [[ ! -f "wp-config.php" && -f "../wp-config.php" && ! -f "../wp-settings.php" ]];then
         _wpconfigpath="../wp-config.php";
     fi;
     echo "${_wpconfigpath}";
+}
+
+# Closest command from the help list, if 2 edits or less
+function wputools_get_command_suggestion(){
+    if [[ -z "${1}" ]];then
+        return 0;
+    fi;
+    grep -o '^wputools [a-z0-9-]*' "${_SOURCEDIR}bin/help.sh" | cut -d ' ' -f 2 | $_PHP_COMMAND -r '$best = ""; $min = 3; foreach (file("php://stdin", FILE_IGNORE_NEW_LINES) as $cmd) { $d = levenshtein($argv[1], $cmd); if ($d < $min) { $min = $d; $best = $cmd; } } echo $best;' "${1}";
 }
 
 function wputools__get_db_prefix(){
@@ -484,6 +493,18 @@ function wputools_has_browser_available(){
     fi
 
     return 1;
+}
+
+# Display a link and open it in the browser if possible
+# $1 : url, $2 : message suffix, $3 : '0' to never open
+function wputools_open_link(){
+    local _message="Please follow the link below";
+    if [[ "${3}" != '0' ]] && wputools_has_browser_available;then
+        _message="${_message} or go to the opened browser window";
+        /usr/bin/open "${1}";
+    fi;
+    echo "${_message}${2:+ ${2}} :";
+    echo "${1}";
 }
 
 function wputools_is_website_id_valid(){

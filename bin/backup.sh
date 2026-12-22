@@ -103,25 +103,27 @@ fi;
 ###################################
 
 if [[ "${1}" == 'code' ]];then
-    if [[ -f "${_CURRENT_DIR}/.git/config" ]];then
-
-        _BACKUP_NAME="${_BACKUP_NAME}-code";
-
-        # Cloning repo with submodules
-        git clone "$(git config --get remote.origin.url)" "${_BACKUP_NAME}";
-        cd "${_BACKUP_NAME}";
-        git submodule update --init --recursive;
-
-        # Removing code
-        find  . -name '.git*' -exec rm -rf {} \;
-
-        # Compress
-        cd "${_CURRENT_DIR}";
-        tar -zcvf "${_BACKUP_NAME}.tar.gz" "${_BACKUP_NAME}";
-        rm -rf "${_BACKUP_NAME}";
-
-        return;
+    if [[ ! -f "${_CURRENT_DIR}/.git/config" ]];then
+        bashutilities_message "The code backup needs a Git repository: no .git/config file found." 'error';
+        return 0;
     fi;
+
+    _BACKUP_NAME="${_BACKUP_NAME}-code";
+
+    # Cloning repo with submodules
+    git clone "$(git config --get remote.origin.url)" "${_BACKUP_NAME}";
+    cd "${_BACKUP_NAME}";
+    git submodule update --init --recursive;
+
+    # Removing code
+    find  . -name '.git*' -exec rm -rf {} \;
+
+    # Compress
+    cd "${_CURRENT_DIR}";
+    tar -zcvf "${_BACKUP_NAME}.tar.gz" "${_BACKUP_NAME}";
+    rm -rf "${_BACKUP_NAME}";
+
+    return;
 fi;
 
 ###################################

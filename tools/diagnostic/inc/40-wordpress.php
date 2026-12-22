@@ -200,6 +200,9 @@ $is_test_extension = $host_extension && in_array($host_extension, $ignored_exten
 if (is_readable(ABSPATH . 'wp-config.php') && !is_readable(ABSPATH . '../wp-config.php')) {
     $wputools_errors[] = 'WordPress : The wp-config.php file should be located one level above the WordPress root directory for better security.';
 }
+if (is_readable(ABSPATH . 'wp-config.php') && is_readable(ABSPATH . '../wp-config.php') && !file_exists(ABSPATH . '../wp-settings.php')) {
+    $wputools_errors[] = 'WordPress : Two wp-config.php files found. WordPress loads the one in the root directory. Please remove the other one.';
+}
 
 /* ----------------------------------------------------------
   Htaccess : test file

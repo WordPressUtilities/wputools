@@ -120,10 +120,8 @@ if [[ "${1}" == 'now' || "${1}" == 'cli' || "${1}" == 'web' ]];then
     wputools_echo_message "### END";
     rm "${_WPUDIAG_FILE}";
 else
-    # Open in a new window if it exists
-    _WPUTOOLS_TEXT_MESSAGE="Please follow the link below";
-    echo "${_WPUTOOLS_TEXT_MESSAGE} :";
-    echo "${_HOME_URL}/${_WPUDIAG_FILE}";
+    # Never open automatically : the file must be deleted after use
+    wputools_open_link "${_HOME_URL}/${_WPUDIAG_FILE}" "" '0';
     echo "or open it via terminal :";
     echo "php ${_WPUDIAG_FILE}";
     echo "";

@@ -29,21 +29,13 @@ if [[ -n "${_WPUADM_DB_HOST}" ]];then
     _WPUADM_URL="${_WPUADM_URL}&server=${_WPUADM_DB_HOST}";
 fi;
 
-# Open in a new window if it exists
-_WPUTOOLS_TEXT_MESSAGE="Please follow the link below";
-
-if wputools_has_browser_available;then
-    if [[ "${_WPUADM_URL}" == http:* ]]; then
-        bashutilities_message "Adminer is being served over HTTP. Automatic opening is disabled." 'warning';
-    else
-        _WPUTOOLS_TEXT_MESSAGE="${_WPUTOOLS_TEXT_MESSAGE} or go to the opened browser window";
-        /usr/bin/open "${_WPUADM_URL}";
-    fi
+# Never open automatically over HTTP
+_WPUADM_OPEN='1';
+if [[ "${_WPUADM_URL}" == http:* ]] && wputools_has_browser_available; then
+    bashutilities_message "Adminer is being served over HTTP. Automatic opening is disabled." 'warning';
+    _WPUADM_OPEN='0';
 fi
-
-
-echo "${_WPUTOOLS_TEXT_MESSAGE} to login :";
-echo "${_WPUADM_URL}";
+wputools_open_link "${_WPUADM_URL}" "to login" "${_WPUADM_OPEN}";
 
 # Display password
 _WPUADM_DB_PASS=$(wputools__get_db_password);

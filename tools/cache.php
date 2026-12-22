@@ -45,7 +45,7 @@ if (function_exists('w3tc_flush_all') && ($cache_type == 'all' || $cache_type ==
 }
 
 /* FVM */
-if (function_exists('fvm_purge_all') && ($cache_type == 'all' || $cache_type == 'fvm')) {
+if (function_exists('fvm_purge_all') && function_exists('fvm_purge_others') && ($cache_type == 'all' || $cache_type == 'fvm')) {
     echo '# Clearing FVM cache' . "\n";
     fvm_purge_all();
     fvm_purge_others();
