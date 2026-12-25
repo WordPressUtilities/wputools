@@ -30,4 +30,17 @@ case "$1" in
     "uploads" | "upload" )
         wputools_go_folder_or_subfolder "uploads" "${2}";
     ;;
+    *)
+        # Same list as inc/autocomplete.sh
+        _GO_DESTINATIONS="current_theme mu-plugins plugins themes uploads";
+        _GO_SUGGESTION=$(printf '%s\n' ${_GO_DESTINATIONS} | bashutilities_get_closest_match "${1}");
+        if [[ -n "${_GO_SUGGESTION}" ]];then
+            if [[ $(bashutilities_get_yn "Unknown destination \"${1}\". Did you mean \"${_GO_SUGGESTION}\"?" 'y') == 'y' ]];then
+                . "${_SOURCEDIR}bin/go.sh" "${_GO_SUGGESTION}" "${2}";
+            fi;
+        else
+            bashutilities_message "Unknown destination \"${1}\". Available: ${_GO_DESTINATIONS}" 'error';
+        fi;
+        unset _GO_SUGGESTION _GO_DESTINATIONS;
+    ;;
 esac

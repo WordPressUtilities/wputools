@@ -157,10 +157,7 @@ function wputools__get_wp_config_path(){
 
 # Closest command from the help list, if 2 edits or less
 function wputools_get_command_suggestion(){
-    if [[ -z "${1}" ]];then
-        return 0;
-    fi;
-    grep -o '^wputools [a-z0-9-]*' "${_SOURCEDIR}bin/help.sh" | cut -d ' ' -f 2 | $_PHP_COMMAND -r '$best = ""; $min = 3; foreach (file("php://stdin", FILE_IGNORE_NEW_LINES) as $cmd) { $d = levenshtein($argv[1], $cmd); if ($d < $min) { $min = $d; $best = $cmd; } } echo $best;' "${1}";
+    grep -o '^wputools [a-z0-9-]*' "${_SOURCEDIR}bin/help.sh" | cut -d ' ' -f 2 | bashutilities_get_closest_match "${1}";
 }
 
 function wputools__get_db_prefix(){
