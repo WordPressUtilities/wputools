@@ -151,6 +151,10 @@ Add CLI shortcut :
 
 `wputools multisite-user create|addto`;
 
+### Run a WP-CLI command on each site of a multisite network.
+
+`wputools wpmu plugin list;`
+
 ### Install a WordPressUtilities mu-plugin
 
 `wputools mu-plugin wpu_file_cache;`

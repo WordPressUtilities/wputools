@@ -64,7 +64,7 @@ _wputools_complete() {
                 _reply+="extension-$(basename "$dir") "
             fi
         done
-        COMPREPLY=( $(compgen -W "adminer anonymizedb archivelogs backup bduser cache cachewarm clean cleanhack codechecker dbexport dbimport debugfile detecthack diagnostic duplicatemenu generatemenus go importsite infos language login multisite-convert multisite-duplicate multisite-user muplugin nginx-convert optimizeimage plugin quickinstall resizebigimage sample sandbox search settings self-update src update update-quick wp wpconfig wpuwoo ${_reply}" -- $cur) )
+        COMPREPLY=( $(compgen -W "adminer anonymizedb archivelogs backup bduser cache cachewarm clean cleanhack codechecker dbexport dbimport debugfile detecthack diagnostic duplicatemenu generatemenus go importsite infos language login multisite-convert multisite-duplicate multisite-user muplugin nginx-convert optimizeimage plugin quickinstall resizebigimage sample sandbox search settings self-update src update update-quick wp wpconfig wpmu wpuwoo ${_reply}" -- $cur) )
     elif [ $COMP_CWORD -eq 2 ]; then
         case "$prev" in
             "archivelogs")
@@ -132,7 +132,7 @@ _wputools_complete() {
                     COMPREPLY+=( $(compgen -W "${_reply}" -- $cur) );
                 fi;
             ;;
-            "wp")
+            "wp" | "wpmu")
                 # Thanks to https://github.com/wp-cli/wp-cli/issues/6012
                 _reply=$(echo 'foreach (WP_CLI::get_root_command()->get_subcommands() as $name => $details) { echo $name. " "; }' | "${_WPCLIPATH}" shell);
                 COMPREPLY=( $(compgen -W "${_reply}" -- $cur) );
@@ -146,7 +146,7 @@ _wputools_complete() {
             ;;
         esac
     elif [ $COMP_CWORD -eq 3 ]; then
-        if [[ "$prev2" == 'wp' ]];then
+        if [[ "$prev2" == 'wp' || "$prev2" == 'wpmu' ]];then
             # Load all subcommands
             local _tmp_reply='foreach (WP_CLI::get_root_command()->get_subcommands() as $name => $details) {if($name == "';
             _tmp_reply+=$prev;
